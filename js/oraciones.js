@@ -56,7 +56,7 @@ const ORACIONES = {
 const GOZOS = {
   title: ["Gozos", "Gozos (Joyful verses)"],
   response: ["Dulce Jesús mío,\nmi Niño adorado,\n¡ven a nuestras almas!\n¡Ven, no tardes tanto!", "My sweet Jesus,\nmy beloved Child,\ncome to our souls!\nCome, do not delay!"],
-  chorus: ["Ven, ven, ven,\nven a nuestras almas,\nJesús, ven, ven.\nNo tardes tanto,\nno tardes tanto,\nJesús, ven, ven.", "Come, come, come,\ncome to our souls,\nJesus, come, come.\nDo not delay,\ndo not delay,\nJesus, come, come."],
+  chorus: ["Ven, ven, ven,\nven a nuestras almas, Jesús.\nVen, ven, ven, ven,\nven a nuestras almas, Jesús.\nVen, ven a nuestras almas,\nno tardes tanto,\nno tardes tanto,\nJesús, ven, ven.", "Come, come, come,\ncome to our souls, Jesus.\nCome, come, come, come,\ncome to our souls, Jesus.\nCome, come to our souls,\ndo not delay,\ndo not delay,\nJesus, come, come."],
   verses: [
     ["¡Oh, Sapiencia suma\ndel Dios soberano,\nque a infantil alcance\nte rebajas sacro!\n¡Oh, Divino Niño,\nven para enseñarnos\nla prudencia que hace\nverdaderos sabios!", "O highest Wisdom\nof the sovereign God,\nwho humble yourself\nto the reach of a child!\nO Divine Child,\ncome to teach us\nthe prudence that makes\npeople truly wise!"],
     ["¡Oh, Adonai potente,\nque a Moisés hablando,\nde Israel al pueblo\ndisteis los mandatos!\n¡Ah, ven prontamente\npara rescatarnos,\ny que un niño débil\nmuestre fuerte brazo!", "O mighty Adonai,\nwho, speaking to Moses,\ngave your commandments\nto the people of Israel!\nAh, come quickly\nto rescue us,\nand let a frail child\nshow a strong arm!"],

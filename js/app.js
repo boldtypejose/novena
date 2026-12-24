@@ -64,8 +64,16 @@ function gozos() {
       <p id="marks" role="status"></p></details>`);
 }
 
-const songList = () => heading(["Villancicos", "Christmas carols"]) + `<ul class="songs">${VILLANCICOS.map(v =>
-  `<li><button class="song" data-song="${v.id}">${PLAY}<span>${v.title[0]}<small lang="en">${v.title[1]}</small></span></button></li>`).join("")}</ul>`;
+// Songs written in English lead with the English; the Spanish is their translation
+const inEnglish = v => v.original === "en";
+const songItem = v => {
+  const [first, second] = inEnglish(v) ? [1, 0] : [0, 1], langs = ["es", "en"];
+  return `<li><button class="song" data-song="${v.id}">${PLAY}<span lang="${langs[first]}">${v.title[first]}${
+    v.title[0] === v.title[1] ? "" : `<small lang="${langs[second]}">${v.title[second]}</small>`}</span></button></li>`;
+};
+const songs = list => `<ul class="songs">${list.map(songItem).join("")}</ul>`;
+const songList = () => heading(["Villancicos", "Christmas carols"]) + songs(VILLANCICOS.filter(v => !inEnglish(v))) +
+  `<h2 class="group">En inglés <span lang="en">· In English</span></h2>` + songs(VILLANCICOS.filter(inEnglish));
 
 // Songs with our own recording show every verse in the order it is played, so the words can follow along
 const timing = v => TIEMPOS[v.id] ?? null;
@@ -102,12 +110,16 @@ function songPage(v) {
     n += es.split("\n").length;
     return `<div class="verse ${ref ? "ref" : ""}">${pair(text)}</div>`;
   });
-  return `<div class="song-title">${heading(v.title)}</div>` +
-    `<div class="actions">${playControl(v, "data-toggle-song", "Tocar")}<button class="line" data-solo>${soloLabel()}</button><button class="line" data-all-songs>Todos los villancicos</button></div>
+  if (!verses.length) verses.push(pair(["La letra tiene derechos de autor, así que aquí solo está el video.", "The lyrics are under copyright, so only the video is here."], "p", "note"));
+  return `<div class="${inEnglish(v) ? "from-en" : ""}"><div class="song-title">${heading(v.title)}</div>` +
+    `<div class="actions">${playControl(v, "data-toggle-song", "Tocar")}${v.verses.length ? `<button class="line" data-solo>${soloLabel(v)}</button>` : ""}<button class="line" data-all-songs>Todos los villancicos</button></div>
      ${t ? `<div class="choices">${choice("speed", "Velocidad", "Speed", SPEEDS)}${choice("key", "Tono", "Key", KEYS)}</div>` : ""}
-     <div class="lyrics">${verses.join("")}</div>`;
+     <div class="${v.verses.length ? "lyrics" : ""}">${verses.join("")}</div></div>`;
 }
-const soloLabel = () => prefs.solo ? "Mostrar inglés" : "Solo español, letra grande";
+const soloLabel = v => {
+  const [own, other] = inEnglish(v) ? ["inglés", "español"] : ["español", "inglés"];
+  return prefs.solo ? `Mostrar ${other}` : `Solo ${own}, letra grande`;
+};
 
 function follow(v) {
   const t = timing(v); if (!t) return;
@@ -136,7 +148,7 @@ function render() {
   else if (r.step === "villancicos") main.innerHTML = r.song ? songPage(r.song) : songList();
   else main.innerHTML = heading(ORACIONES[r.step].title) + body(ORACIONES[r.step].body);
 
-  const i = STEPS.indexOf(r.step), next = r.song ? nextSong(r.song).title[0] : LABELS[STEPS[i + 1]];
+  const i = STEPS.indexOf(r.step), next = r.song ? (n => n.title[inEnglish(n) ? 1 : 0])(nextSong(r.song)) : LABELS[STEPS[i + 1]];
   $("#prev").disabled = !r.step;
   $("#home").disabled = !r.step;
   $("#next").classList.toggle("empty", !next);
@@ -270,7 +282,7 @@ main.addEventListener("click", e => {
   else if (d.song) go(day, "villancicos", d.song);
   else if (d.speed) retune(song, "speed", d.speed);
   else if (d.key) retune(song, "key", d.key);
-  else if ("solo" in d) { prefs.solo = !prefs.solo; store.set("prefs", prefs); applyPrefs(); b.textContent = soloLabel(); }
+  else if ("solo" in d) { prefs.solo = !prefs.solo; store.set("prefs", prefs); applyPrefs(); b.textContent = soloLabel(song); }
   else if ("allSongs" in d) go(day, "villancicos");
   else if (d.mark) mark(d.mark);
   else if (playing?.btn === b) stop();

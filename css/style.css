@@ -85,12 +85,17 @@ h1, h2, h3 { font-weight: 700; line-height: 1.12; margin: 0; hyphens: manual; te
 .song small { display: block; font: 500 max(.95rem, .72em)/1.3 var(--sans); color: var(--soft); }
 .song svg { width: 2.2rem; height: 2.2rem; padding: .55rem; border-radius: 50%; background: var(--red); fill: #fff; flex: none; }
 [data-theme="dark"] .song svg { fill: #14272e; }
+.group { margin: 1.4em 0 .3em; font-size: 1.1em; } .group span { color: var(--soft); font-weight: 400; }
+/* Songs written in English: English first, Spanish as the translation */
+[data-lang="both"] .from-en .pair > [lang="en"] { order: -1; color: var(--ink); }
+[data-lang="both"] .from-en .pair > [lang="es"] { color: var(--soft); }
 .lyrics .verse + .verse { margin-top: 1.1em; }
 .lyrics .verse.ref .pair > * { font-style: italic; }
-/* Spanish only: one wide column, as large as the longest line allows */
+/* One language only: one wide column, as large as the longest line allows */
 [data-solo]:not([data-lang="en"]) .lyrics { font-size: calc(clamp(1.3rem, min(5.7vw, 9vh), 6rem) * var(--scale)); line-height: 1.32; }
 [data-solo]:not([data-lang="en"]) .lyrics .pair { display: block; }
-[data-solo]:not([data-lang="en"]) .lyrics .pair > [lang="en"] { display: none; }
+[data-solo]:not([data-lang="en"]) .lyrics .pair > [lang="en"], [data-solo][data-lang="both"] .from-en .lyrics .pair > [lang="es"], [data-solo][data-lang="both"] .from-en .song-title [lang="es"] { display: none; }
+[data-solo][data-lang="both"] .from-en .pair > [lang="en"], [data-solo][data-lang="both"] .from-en .song-title [lang="en"] { display: block !important; }
 [data-solo]:not([data-lang="en"]) .song-title .pair { display: block; }
 [data-solo]:not([data-lang="en"]) .song-title [lang="en"] { display: none; }
 [data-lang="es"] [data-solo], [data-lang="en"] [data-solo] { display: none; }
