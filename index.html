@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#f6f8f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="La novena de aguinaldos colombiana en español e inglés, lado a lado, con gozos y villancicos.">
+<title>Novena de Aguinaldos</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main" tabindex="-1"></main>
+
+<div id="player" hidden>
+  <div id="yt"></div>
+  <p id="player-msg" role="status"></p>
+</div>
+
+<nav id="bar" aria-label="Navegación">
+  <button id="home" aria-label="Inicio / Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg></button>
+  <button id="prev" aria-label="Anterior / Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button id="next"><span id="next-label"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  <button id="settings-btn" aria-label="Tamaño del texto e idioma / Text size and language">Aa</button>
+</nav>
+
+<dialog id="settings" aria-label="Ajustes / Settings">
+  <div class="row"><span>Tamaño <i lang="en">Size</i></span>
+    <div class="seg"><button data-size="-1" aria-label="Más pequeño / Smaller">A−</button><button data-size="1" aria-label="Más grande / Larger">A+</button></div></div>
+  <div class="row"><span>Idioma <i lang="en">Language</i></span>
+    <div class="seg"><button data-lang="both">Ambos</button><button data-lang="es">Español</button><button data-lang="en">English</button></div></div>
+  <div class="row"><span>Fondo <i lang="en">Background</i></span>
+    <div class="seg"><button data-theme-set="light">Claro</button><button data-theme-set="dark">Oscuro</button></div></div>
+  <form method="dialog"><button class="done">Listo</button></form>
+</dialog>
+
+<script src="js/oraciones.js"></script>
+<script src="js/consideraciones.js"></script>
+<script src="js/villancicos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Novena de Aguinaldos
+
+The traditional Colombian Christmas novena in Spanish and English, side by side, for phones, tablets and TVs. Plain HTML, CSS and JavaScript with no build step.
+
+## Run it
+
+    python3 -m http.server 8000
+
+Then open <http://localhost:8000>. YouTube refuses to play from a page opened directly as a file, so use a server. To publish, upload the folder to any static host (GitHub Pages, Netlify, Cloudflare Pages).
+
+## Audio
+
+`js/villancicos.js` lists the audio for the gozos chorus (`CORO`) and each carol. It uses YouTube embeds, so it needs internet; if a video cannot be embedded, the next one in its list is tried.
+
+To use your own recording, put the MP3 in `audio/` and set `file`, for example `file: "audio/coro.mp3"`. A short local MP3 is the most dependable option for the chorus on an iPhone.
+
+To trim the YouTube chorus, set `start` and `end` in seconds, or use "Ajustar el coro" at the bottom of the Gozos page (saved per device).
+
+## Texts
+
+The Spanish prayers follow the traditional public-domain novena; the meditations were checked against the edition at fisheaters.com, with obvious typos corrected. The English is an original translation, apart from the standard prayers and "Silent Night". Fonts: Alegreya and Alegreya Sans (SIL Open Font License, `fonts/OFL.txt`).
