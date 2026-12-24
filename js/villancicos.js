@@ -1,7 +1,7 @@
 // Audio sources. `file` (an MP3 you have the right to use, e.g. "audio/coro.mp3") wins when set.
 // Otherwise the YouTube videos are tried in order until one allows embedding.
 // start/end are seconds; end: null plays until someone presses stop.
-const CORO = { file: "audio/coro.mp3", videos: ["dLUPM2v9QVQ", "u6eFwnBfxcs", "BgM68-_E6jw"], start: 0, end: null };
+const CORO = { file: "audio/coro.mp3?v=100", videos: ["dLUPM2v9QVQ", "u6eFwnBfxcs", "BgM68-_E6jw"], start: 0, end: null };
 
 // Songs listed in js/tiempos.js play our own guitar recordings instead.
 // verses: [Spanish, English, isRefrain]; no verses means the lyrics are under copyright and not shown.

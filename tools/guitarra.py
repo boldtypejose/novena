@@ -226,7 +226,7 @@ SONGS = {
     },
     # Short refrain for the gozos; a tied note simply runs past its bar line
     "coro": {
-        "tempos": {"lento": 88}, "beats": 2, "style": "marcha", "step": .5, "tail": 2.2,
+        "tempos": {"lento": 100}, "beats": 2, "style": "marcha", "step": .5, "tail": 2.2,
         "coro": [
             ("Dm", "A4:1.5 F4:.5"), ("Dm", "D4:2"), ("Dm", "A4:.5 A4:.5 Bb4:.5 A4:.25 A4:.5"), ("A7 D7", "-:.25 G4:.5 E4:.25 F4:.5 F#4:.5"),
             ("A7", "G4:1.5 E4:.5"), ("A7", "C#4:2"), ("A7", "G4:.5 G4:.5 A4:.5 G4:.25 G4:.5"), ("Dm", "-:.25 F4:.5 E4:.25 F4:.5 G4:.5"),
