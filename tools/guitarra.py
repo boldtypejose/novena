@@ -4,14 +4,18 @@
     npm pack generaluser                                     # GeneralUser.sf2 is inside
     python3 tools/guitarra.py tutaina path/to/GeneralUser.sf2
 
-Writes audio/<id>.mp3 and adds the line times to js/tiempos.js.
+Writes audio/<id>-<speed>-<key>.mp3 for three speeds and three keys (original, and one full
+tone either way), and adds the line times to js/tiempos.js.
 The arrangements are original; the tunes are traditional.
 """
 import json, pathlib, random, subprocess, sys
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RATE = 44100
+LEAD = 0.4  # silence before the first note, in seconds
+KEYS = {"bajo": -2, "original": 0, "alto": 2}  # semitones
 NOTE = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 
 
@@ -32,7 +36,7 @@ CHORDS = {
 # "|" before a note marks where a new line of the lyrics starts.
 SONGS = {
     "tutaina": {
-        "tempo": 132, "beats": 3,
+        "tempos": {"lento": 132, "medio": 150, "rapido": 168}, "beats": 3,
         "intro": [("C", "G4:1 E4:1 G4:1"), ("G7", "F4:2 D4:1"), ("C", "C4:3"), ("C", "-:2 |G4:1")],
         "coro": [
             ("C", "C4:2 C4:1"), ("C", "C4:1 D4:1 E4:1"), ("F", "F4:3"), ("F", "-:2 |F4:1"),
@@ -55,11 +59,11 @@ SONGS = {
 }
 
 
-def arrange(song):
+def arrange(song, speed="lento", shift=0):
     """Return note events (start, length, pitch, velocity, pan) and the lyric line starts, in seconds."""
     rnd = random.Random(7)
-    beat = 60 / song["tempo"]
-    events, starts, now = [], [], 0.4
+    beat = 60 / song["tempos"][speed]
+    events, starts, now = [], [], LEAD
     form = song["form"]
     for index, (section, _) in enumerate(form):
         bars = song[section]
@@ -102,7 +106,7 @@ def arrange(song):
                     for j, p in enumerate(strings):
                         events.append((now + k * b + j * 0.012 + human(), b * 0.95, p, (62 if k == 1 else 55) + rnd.randint(-4, 4), "chord"))
             now += bar
-    return sorted(events), starts, now
+    return sorted((s, d, p + shift, v, k) for s, d, p, v, k in events), starts, now
 
 
 def render(events, length, soundfont):
@@ -143,23 +147,30 @@ def render(events, length, soundfont):
     return mix * (0.85 / np.abs(mix).max())
 
 
+def make(name, speed, key, soundfont):
+    events, _, length = arrange(SONGS[name], speed, KEYS[key])
+    mix = render(events, length, soundfont)
+    out = ROOT / "audio" / f"{name}-{speed}-{key}.mp3"
+    out.parent.mkdir(exist_ok=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-",
+                    "-af", "loudnorm=I=-16:TP=-3", "-ar", str(RATE), "-b:a", "96k", str(out)],
+                   input=mix.astype(np.float32).tobytes(), check=True)
+    return f"{out.name} {length:.1f}s"
+
+
 def main():
     name, soundfont = sys.argv[1], sys.argv[2]
     song = SONGS[name]
-    events, starts, length = arrange(song)
-    mix = render(events, length, soundfont)
-    out = ROOT / "audio" / f"{name}.mp3"
-    out.parent.mkdir(exist_ok=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-",
-                    "-af", "loudnorm=I=-16:TP=-3", "-ar", str(RATE), "-b:a", "128k", str(out)],
-                   input=mix.astype(np.float32).tobytes(), check=True)
+    with ProcessPoolExecutor(4) as pool:
+        for job in [pool.submit(make, name, s, k, soundfont) for s in song["tempos"] for k in KEYS]:
+            print(job.result())
     path = ROOT / "js" / "tiempos.js"
     prefix = "const TIEMPOS = "
     data = json.loads(path.read_text().split(prefix)[1].rstrip(";\n")) if path.exists() else {}
-    data[name] = {"order": [v for _, v in song["form"] if v is not None], "lines": starts}
-    path.write_text("// Written by tools/guitarra.py: verses in the order sung, and the second each line starts.\n"
+    data[name] = {"order": [v for _, v in song["form"] if v is not None], "lead": LEAD,
+                  "tempos": song["tempos"], "lines": arrange(song)[1]}
+    path.write_text("// Written by tools/guitarra.py: verses in the order sung, and the second each line starts at the slowest speed.\n"
                     + prefix + json.dumps(data) + ";\n")
-    print(out, f"{length:.1f}s", len(starts), "lines")
 
 
 if __name__ == "__main__":

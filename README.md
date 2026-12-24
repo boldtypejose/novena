@@ -14,7 +14,7 @@ Then open <http://localhost:8000>. YouTube refuses to play from a page opened di
 
 To use your own recording, put the MP3 in `audio/` and set `file`, for example `file: "audio/coro.mp3"`. A short local MP3 is the most dependable option for the chorus on an iPhone.
 
-Tutaina has its own nylon-guitar recording, made by `tools/guitarra.py` from the traditional tune with sampled strings (GeneralUser GS). The script also writes the line times in `js/tiempos.js` that highlight the lyrics. To add a carol, add its bars to `SONGS` there and set `file`.
+Tutaina has its own nylon-guitar recordings (three speeds in three keys), made by `tools/guitarra.py` from the traditional tune with sampled strings (GeneralUser GS). The script also writes the line times in `js/tiempos.js` that highlight the lyrics. To add a carol, add its bars to `SONGS` there and run the script.
 
 To trim the YouTube chorus, set `start` and `end` in seconds, or use "Ajustar el coro" at the bottom of the Gozos page (saved per device).
 

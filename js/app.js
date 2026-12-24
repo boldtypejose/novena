@@ -68,7 +68,30 @@ const songList = () => heading(["Villancicos", "Christmas carols"]) + `<ul class
   `<li><button class="song" data-song="${v.id}">${PLAY}<span>${v.title[0]}<small lang="en">${v.title[1]}</small></span></button></li>`).join("")}</ul>`;
 
 // Songs with our own recording show every verse in the order it is played, so the words can follow along
-const timing = v => v.file ? TIEMPOS[v.id] : null;
+const timing = v => TIEMPOS[v.id] ?? null;
+const SPEEDS = { lento: "Lento", medio: "Medio", rapido: "Rápido" };
+const KEYS = { bajo: "−1 tono", original: "Original", alto: "+1 tono" };
+for (const v of VILLANCICOS) if (timing(v))
+  Object.defineProperty(v, "file", { get: () => `audio/${v.id}-${prefs.speed}-${prefs.key}.mp3` });
+
+const choice = (name, title, en, options) => `<div class="choice" role="group" aria-label="${title} / ${en}"><span>${title}</span><div class="seg">${
+  Object.entries(options).map(([k, label]) => `<button data-${name}="${k}" aria-pressed="${prefs[name] === k}">${label}</button>`).join("")}</div></div>`;
+
+// Every speed is the same performance scaled in time, so a moment in one maps exactly onto the others
+const atSpeed = (t, seconds, from, to) => t.lead + (seconds - t.lead) * t.tempos[from] / t.tempos[to];
+
+function retune(v, name, value) {
+  if (prefs[name] === value) return;
+  const from = prefs.speed;
+  prefs[name] = value; store.set("prefs", prefs);
+  main.querySelectorAll(`[data-${name}]`).forEach(b => b.setAttribute("aria-pressed", b.dataset[name] === value));
+  if (!playing) return;
+  const at = Math.max(0, atSpeed(timing(v), audio.currentTime, from, prefs.speed));
+  audio.src = v.file;
+  audio.onloadedmetadata = () => { audio.onloadedmetadata = null; audio.currentTime = at; };
+  const p = playing;
+  audio.play().catch(e => { if (playing === p && e.name !== "AbortError") fail(v); });
+}
 const spanLines = (text, n) => text.split("\n").map((l, i) => `<span class="ln" data-n="${n + i}">${l}</span>`).join("\n");
 function songPage(v) {
   const t = timing(v);
@@ -81,6 +104,7 @@ function songPage(v) {
   });
   return `<div class="song-title">${heading(v.title)}</div>` +
     `<div class="actions">${playControl(v, "data-toggle-song", "Tocar")}<button class="line" data-solo>${soloLabel()}</button><button class="line" data-all-songs>Todos los villancicos</button></div>
+     ${t ? `<div class="choices">${choice("speed", "Velocidad", "Speed", SPEEDS)}${choice("key", "Tono", "Key", KEYS)}</div>` : ""}
      <div class="lyrics">${verses.join("")}</div>`;
 }
 const soloLabel = () => prefs.solo ? "Mostrar inglés" : "Solo español, letra grande";
@@ -88,7 +112,9 @@ const soloLabel = () => prefs.solo ? "Mostrar inglés" : "Solo español, letra g
 function follow(v) {
   const t = timing(v); if (!t) return;
   let n = -1;
-  while (n + 1 < t.lines.length && t.lines[n + 1] <= audio.currentTime + 0.15) n++;
+  if (audio.readyState < 1 || audio.seeking || audio.onloadedmetadata) return;
+  const sung = atSpeed(t, audio.currentTime, prefs.speed, "lento") + 0.15;
+  while (n + 1 < t.lines.length && t.lines[n + 1] <= sung) n++;
   if (n === follow.line) return;
   follow.line = n;
   main.querySelectorAll(".ln.now").forEach(e => e.classList.remove("now"));
@@ -171,9 +197,9 @@ async function play(src, btn, onEnd) {
   // Keep the stop button clear of the video, which sits at the bottom of the screen
   if (!src.file && btn.getBoundingClientRect().bottom > innerHeight - 290) btn.scrollIntoView({ block: "center" });
   if (src.file) {
-    audio.src = src.file; audio.onended = finish;
+    audio.onloadedmetadata = null; audio.src = src.file; audio.onended = finish;
     audio.onerror = () => { if (playing === p) fail(src); };
-    audio.play().catch(() => { if (playing === p) fail(src); });
+    audio.play().catch(e => { if (playing === p && e.name !== "AbortError") fail(src); });
     if (timing(src)) document.body.classList.add("playing-song");
     if (src.id) timer = setInterval(() => follow(src), 80);
     return;
@@ -242,6 +268,8 @@ main.addEventListener("click", e => {
   if (d.day) go(d.day);
   else if (d.go) go(day, d.go);
   else if (d.song) go(day, "villancicos", d.song);
+  else if (d.speed) retune(song, "speed", d.speed);
+  else if (d.key) retune(song, "key", d.key);
   else if ("solo" in d) { prefs.solo = !prefs.solo; store.set("prefs", prefs); applyPrefs(); b.textContent = soloLabel(); }
   else if ("allSongs" in d) go(day, "villancicos");
   else if (d.mark) mark(d.mark);
@@ -260,7 +288,7 @@ addEventListener("keydown", e => {
 });
 
 /* ---------- Settings ---------- */
-const prefs = { size: 0, lang: "both", solo: false, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light", ...store.get("prefs", {}) };
+const prefs = { size: 0, lang: "both", solo: false, speed: "lento", key: "original", theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light", ...store.get("prefs", {}) };
 function applyPrefs() {
   root.style.setProperty("--scale", (1.12 ** prefs.size).toFixed(3));
   root.dataset.lang = prefs.lang; root.toggleAttribute("data-solo", prefs.solo || prefs.lang === "es"); root.dataset.theme = prefs.theme;
