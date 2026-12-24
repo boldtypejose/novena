@@ -26,7 +26,7 @@ main:focus { outline: 0; }
 
 main {
   max-width: 78em; margin: 0 auto;
-  padding: 1em max(1em, env(safe-area-inset-right)) calc(var(--bar) + env(safe-area-inset-bottom) + 2em) max(1em, env(safe-area-inset-left));
+  padding: calc(1em + env(safe-area-inset-top)) max(1em, env(safe-area-inset-right)) calc(var(--bar) + env(safe-area-inset-bottom) + 2em) max(1em, env(safe-area-inset-left));
 }
 .playing main { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom) + 230px); }
 
@@ -70,7 +70,7 @@ h1, h2, h3 { font-weight: 700; line-height: 1.12; margin: 0; hyphens: manual; te
 .gozo:first-of-type { padding-top: 0; }
 .chorus { margin-top: .9em; display: grid; gap: .7em; }
 .chorus .pair > * { font-style: italic; }
-.play { justify-self: center; display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-width: min(100%, 19em);
+.play { font: 700 1rem/1.1 var(--sans); text-decoration: none; min-height: 44px; justify-self: center; display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-width: min(100%, 19em);
   padding: .7em 1.3em; border-radius: 99px; background: var(--red); color: #fff; font-size: max(1rem, .85em); }
 [data-theme="dark"] .play { color: #14272e; }
 .play svg { width: 1.1em; height: 1.1em; fill: currentColor; flex: none; }
@@ -127,7 +127,7 @@ dialog::backdrop { background: #0008; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   :root { --bar: 48px; }
-  main { padding-top: .6em; }
+  main { padding-top: calc(.6em + env(safe-area-inset-top)); }
   .home h1 { font-size: 2.4rem; } .home h2 { margin: .8em 0 .3em; }
   .day { padding: .4rem .1rem; } .day svg { height: 48px; }
   .go { margin-top: .8rem; }

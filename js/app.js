@@ -8,6 +8,13 @@ const store = {
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l15-8.5z"/></svg>';
 const STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg>';
 
+// Some hosts (Claude artifacts) block YouTube players. With <meta name="novena:audio" content="links">
+// the play buttons become links that open YouTube, unless the entry has its own MP3 file.
+const LINKS = $('meta[name="novena:audio"]')?.content === "links";
+const playControl = (src, attrs, label) => LINKS && !src.file
+  ? `<a class="play" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${src.videos[0]}">${PLAY}<span>${label} en YouTube</span></a>`
+  : `<button class="play" ${attrs}>${PLAY}<span>${label}</span></button>`;
+
 /* ---------- Text ---------- */
 const pair = ([es, en], tag = "p", cls = "") =>
   `<div class="pair ${cls}"><${tag} lang="es">${es}</${tag}><${tag} lang="en">${en}</${tag}></div>`;
@@ -23,13 +30,13 @@ function today() {
   return d.getMonth() === 11 && d.getDate() >= 16 && d.getDate() <= 24 ? d.getDate() - 15 : null;
 }
 
-// Routes: #/  ·  #/9/gozos  ·  #/9/villancicos/tutaina
+// Routes: #dia-9  ·  #dia-9-gozos  ·  #dia-9-villancicos-tutaina
 function route() {
-  const [d, step, song] = location.hash.replace(/^#\/?/, "").split("/");
+  const [d, step, song] = location.hash.replace(/^#(dia-)?/, "").split("-");
   const day = Math.min(9, Math.max(1, parseInt(d, 10) || today() || 1));
   return { day, step: STEPS.includes(step) ? step : null, song: VILLANCICOS.find(v => v.id === song) };
 }
-const go = (day, step, song) => { location.hash = "#/" + [day, step, song].filter(Boolean).join("/"); };
+const go = (day, step, song) => { location.hash = "dia-" + [day, step, song].filter(Boolean).join("-"); };
 
 function home(day) {
   const now = today();
@@ -47,10 +54,10 @@ function home(day) {
 }
 
 function gozos() {
-  const button = i => `<button class="play" data-coro="${i}">${PLAY}<span>Cantar «Ven, ven, ven»</span></button>`;
+  const button = i => playControl(CORO, `data-coro="${i}"`, "«Ven, ven, ven»");
   return heading(GOZOS.title) + pair(GOZOS.response) + "<br>" + GOZOS.verses.map((v, i) =>
     `<section class="gozo" id="gozo-${i}">${pair(v)}<div class="chorus">${pair(GOZOS.chorus)}${button(i)}</div></section>`).join("") +
-    (CORO.file ? "" : `<details class="adjust"><summary>Ajustar el coro · Set where the chorus starts and stops</summary>
+    (CORO.file || LINKS ? "" : `<details class="adjust"><summary>Ajustar el coro · Set where the chorus starts and stops</summary>
       Toca un botón de coro y marca aquí el principio y el final. Se guarda en este dispositivo.<br>
       <span lang="en">Play a chorus, then mark its beginning and end here. This device remembers it.</span>
       <div class="go"><button class="line" data-mark="start">Empieza aquí</button><button class="line" data-mark="end">Termina aquí</button><button class="line" data-mark="reset">Borrar</button></div>
@@ -61,7 +68,7 @@ const songList = () => heading(["Villancicos", "Christmas carols"]) + `<ul class
   `<li><button class="song" data-song="${v.id}">${PLAY}<span>${v.title[0]}<small lang="en">${v.title[1]}</small></span></button></li>`).join("")}</ul>`;
 
 const songPage = v => heading(v.title) +
-  `<div class="actions"><button class="play" data-toggle-song>${PLAY}<span>Tocar</span></button><button class="line" data-all-songs>Todos los villancicos</button></div>
+  `<div class="actions">${playControl(v, "data-toggle-song", "Tocar")}<button class="line" data-all-songs>Todos los villancicos</button></div>
    <div class="lyrics">${v.verses.map(([es, en, ref]) => `<div class="verse ${ref ? "ref" : ""}">${pair([es, en])}</div>`).join("")}</div>`;
 
 let current;

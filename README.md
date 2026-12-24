@@ -16,6 +16,8 @@ To use your own recording, put the MP3 in `audio/` and set `file`, for example `
 
 To trim the YouTube chorus, set `start` and `end` in seconds, or use "Ajustar el coro" at the bottom of the Gozos page (saved per device).
 
+Hosts that block YouTube players, such as Claude artifacts, need `<meta name="novena:audio" content="links">` in the `<head>`. The buttons then open YouTube, and any MP3 set with `file` still plays in the page.
+
 ## Texts
 
 The Spanish prayers follow the traditional public-domain novena; the meditations were checked against the edition at fisheaters.com, with obvious typos corrected. The English is an original translation, apart from the standard prayers and "Silent Night". Fonts: Alegreya and Alegreya Sans (SIL Open Font License, `fonts/OFL.txt`).
