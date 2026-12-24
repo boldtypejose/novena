@@ -23,3 +23,7 @@ Hosts that block YouTube players, such as Claude artifacts, need `<meta name="no
 ## Texts
 
 The Spanish prayers follow the traditional public-domain novena; the meditations were checked against the edition at fisheaters.com, with obvious typos corrected. The English is an original translation, apart from the standard prayers and "Silent Night". Fonts: Alegreya and Alegreya Sans (SIL Open Font License, `fonts/OFL.txt`).
+
+## Publishing changes
+
+Run `python3 tools/version.py` before committing changes to `css/` or `js/`. It stamps the links in `index.html` so phones load the new files together. Keep old audio files for at least a day after renaming them, since open pages may still ask for them.
