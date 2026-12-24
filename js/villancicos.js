@@ -5,7 +5,7 @@ const CORO = { file: null, videos: ["dLUPM2v9QVQ", "u6eFwnBfxcs", "BgM68-_E6jw"]
 
 // verses: [Spanish, English, isRefrain]
 const VILLANCICOS = [
-  { id: "tutaina", title: ["Tutaina", "Tutaina"], file: null, videos: ["BQ8VoVg0Lkg"], verses: [
+  { id: "tutaina", title: ["Tutaina", "Tutaina"], file: "audio/tutaina.mp3", videos: ["BQ8VoVg0Lkg"], verses: [
     ["Tutaina, tuturumá,\ntutaina, tuturumaina.\nTutaina, tuturumá, turumá,\ntutaina, tuturumaina.", "Tutaina, tuturumá,\ntutaina, tuturumaina.\nTutaina, tuturumá, turumá,\ntutaina, tuturumaina.", 1],
     ["Los pastores de Belén\nvienen a adorar al Niño;\nla Virgen y San José\nlos reciben con cariño.", "The shepherds of Bethlehem\ncome to adore the Child;\nthe Virgin and Saint Joseph\nwelcome them with love."],
     ["Tres reyes vienen también\ncon incienso, mirra y oro,\na ofrendar a Dios su bien\ncomo el más grande tesoro.", "Three kings are coming too\nwith incense, myrrh and gold,\nto offer God their goods\nas the greatest treasure."],

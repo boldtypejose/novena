@@ -67,9 +67,36 @@ function gozos() {
 const songList = () => heading(["Villancicos", "Christmas carols"]) + `<ul class="songs">${VILLANCICOS.map(v =>
   `<li><button class="song" data-song="${v.id}">${PLAY}<span>${v.title[0]}<small lang="en">${v.title[1]}</small></span></button></li>`).join("")}</ul>`;
 
-const songPage = v => heading(v.title) +
-  `<div class="actions">${playControl(v, "data-toggle-song", "Tocar")}<button class="line" data-all-songs>Todos los villancicos</button></div>
-   <div class="lyrics">${v.verses.map(([es, en, ref]) => `<div class="verse ${ref ? "ref" : ""}">${pair([es, en])}</div>`).join("")}</div>`;
+// Songs with our own recording show every verse in the order it is played, so the words can follow along
+const timing = v => v.file ? TIEMPOS[v.id] : null;
+const spanLines = (text, n) => text.split("\n").map((l, i) => `<span class="ln" data-n="${n + i}">${l}</span>`).join("\n");
+function songPage(v) {
+  const t = timing(v);
+  let n = 0;
+  const verses = (t ? t.order : v.verses.map((_, i) => i)).map(i => {
+    const [es, en, ref] = v.verses[i];
+    const text = t ? [spanLines(es, n), spanLines(en, n)] : [es, en];
+    n += es.split("\n").length;
+    return `<div class="verse ${ref ? "ref" : ""}">${pair(text)}</div>`;
+  });
+  return `<div class="song-title">${heading(v.title)}</div>` +
+    `<div class="actions">${playControl(v, "data-toggle-song", "Tocar")}<button class="line" data-solo>${soloLabel()}</button><button class="line" data-all-songs>Todos los villancicos</button></div>
+     <div class="lyrics">${verses.join("")}</div>`;
+}
+const soloLabel = () => prefs.solo ? "Mostrar inglés" : "Solo español, letra grande";
+
+function follow(v) {
+  const t = timing(v); if (!t) return;
+  let n = -1;
+  while (n + 1 < t.lines.length && t.lines[n + 1] <= audio.currentTime + 0.15) n++;
+  if (n === follow.line) return;
+  follow.line = n;
+  main.querySelectorAll(".ln.now").forEach(e => e.classList.remove("now"));
+  const now = main.querySelectorAll(`.ln[data-n="${n}"]`);
+  now.forEach(e => e.classList.add("now"));
+  const verse = now[0]?.closest(".verse");
+  if (verse && verse !== follow.verse) { follow.verse = verse; verse.scrollIntoView({ block: "center" }); }
+}
 
 let current;
 function render() {
@@ -125,11 +152,13 @@ function stop() {
   if (!playing) return;
   const p = playing; playing = null;
   clearInterval(timer);
+  follow.line = follow.verse = null;
+  main.querySelectorAll(".ln.now").forEach(e => e.classList.remove("now"));
   audio.pause();
   try { yt?.destroy(); } catch { /* already gone */ }
   yt = null;
   box.hidden = true; msg.textContent = "";
-  document.body.classList.remove("playing");
+  document.body.classList.remove("playing", "playing-song");
   setButton(p.btn, false, p.idle);
 }
 
@@ -145,6 +174,8 @@ async function play(src, btn, onEnd) {
     audio.src = src.file; audio.onended = finish;
     audio.onerror = () => { if (playing === p) fail(src); };
     audio.play().catch(() => { if (playing === p) fail(src); });
+    if (timing(src)) document.body.classList.add("playing-song");
+    if (src.id) timer = setInterval(() => follow(src), 80);
     return;
   }
   box.hidden = false; document.body.classList.add("playing");
@@ -211,6 +242,7 @@ main.addEventListener("click", e => {
   if (d.day) go(d.day);
   else if (d.go) go(day, d.go);
   else if (d.song) go(day, "villancicos", d.song);
+  else if ("solo" in d) { prefs.solo = !prefs.solo; store.set("prefs", prefs); applyPrefs(); b.textContent = soloLabel(); }
   else if ("allSongs" in d) go(day, "villancicos");
   else if (d.mark) mark(d.mark);
   else if (playing?.btn === b) stop();
@@ -228,10 +260,10 @@ addEventListener("keydown", e => {
 });
 
 /* ---------- Settings ---------- */
-const prefs = { size: 0, lang: "both", theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light", ...store.get("prefs", {}) };
+const prefs = { size: 0, lang: "both", solo: false, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light", ...store.get("prefs", {}) };
 function applyPrefs() {
   root.style.setProperty("--scale", (1.12 ** prefs.size).toFixed(3));
-  root.dataset.lang = prefs.lang; root.dataset.theme = prefs.theme;
+  root.dataset.lang = prefs.lang; root.toggleAttribute("data-solo", prefs.solo || prefs.lang === "es"); root.dataset.theme = prefs.theme;
   $('meta[name="theme-color"]').content = prefs.theme === "dark" ? "#0b1c23" : "#f6f8f7";
   document.querySelectorAll("#settings [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === prefs.lang));
   document.querySelectorAll("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", b.dataset.themeSet === prefs.theme));
